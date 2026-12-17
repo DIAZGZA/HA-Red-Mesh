@@ -1,0 +1,76 @@
+blueprint:
+  name: Red Mesh · Aviso de nodo caído
+  description: >-
+    Avisa al móvil cuando un nodo AiMesh pasa unos minutos sin conexión, y otra vez cuando vuelve.
+    Usa los sensores de conexión que crea la integración AsusRouter.
+  domain: automation
+  source_url: https://github.com/DIAZGZA/HA-Red-Mesh/blob/main/blueprints/automation/red_mesh_nodo_caido.yaml
+  input:
+    nodos:
+      name: Nodos
+      description: Los sensores «AiMesh …» de los nodos que quieres vigilar.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+              integration: asusrouter
+              device_class: connectivity
+    movil:
+      name: Móvil
+      description: El móvil que recibe el aviso, con la app de Home Assistant.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    minutos:
+      name: Minutos sin conexión
+      description: Cuánto tiempo debe estar caído antes de avisar.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: min
+    avisar_vuelta:
+      name: Avisar también cuando vuelve
+      default: true
+      selector:
+        boolean: {}
+
+mode: queued
+max: 20
+
+triggers:
+  - trigger: state
+    entity_id: !input nodos
+    from: "on"
+    to: "off"
+    for:
+      minutes: !input minutos
+    id: caido
+  - trigger: state
+    entity_id: !input nodos
+    from: "off"
+    to: "on"
+    id: vuelve
+
+variables:
+  avisar_vuelta: !input avisar_vuelta
+  nombre: >-
+    {{ state_attr(trigger.entity_id, 'alias') or state_attr(trigger.entity_id, 'model')
+       or trigger.to_state.name }}
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id == 'caido' or avisar_vuelta }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input movil
+    title: >-
+      {{ '📶 Nodo sin conexión' if trigger.id == 'caido' else '✅ Nodo conectado otra vez' }}
+    message: >-
+      {% if trigger.id == 'caido' %}{{ nombre }} no responde desde las {{ trigger.from_state.last_changed | as_local | as_timestamp | timestamp_custom('%H:%M') }}.
+      {% else %}{{ nombre }} vuelve a estar en la red mesh.{% endif %}
