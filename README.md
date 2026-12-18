@@ -36,7 +36,7 @@
 ---
 
 <p align="center">
-  <img src="imagenes/tarjeta.png" alt="Tarjeta Red Mesh con el árbol de nodos, los aparatos de un nodo, la ficha de un móvil y los consejos" width="600">
+  <img src="imagenes/tarjeta.png" alt="Tarjeta Red Mesh con el mapa de nodos, la lista de clientes de un nodo, la ficha de un móvil y los consejos" width="700">
 </p>
 
 <sub>Todos los nombres, direcciones y aparatos de las imágenes son inventados.</sub>
@@ -45,9 +45,11 @@
 
 | | |
 |---|---|
-| 🌳 **Árbol de la red** | El router arriba y cada nodo colgando del suyo, con cómo se une: cable, 2,4, 5 o 6 GHz y su señal |
+| 🌳 **Mapa como en AiMesh** | El router arriba y cada nodo colgando del suyo, con iconos redondos y líneas de color: verde por cable, naranja por wifi, rojo a trazos si está caído |
+| 🏠 **Icono por estancia** | El icono sale de la ubicación del nodo: salón, despacho, jardín, garaje, baño… |
+| 🌐 **IP de cada nodo y WAN** | La IP de cada nodo, y en el router la de la red local, la pública y si hay Internet |
 | 🚦 **Colores** | Verde si va bien, naranja si la señal es regular o va por 2,4 GHz, rojo si está caído |
-| 📱 **Aparatos** | Pulsa un nodo y verás los suyos, con banda y señal |
+| 📱 **Lista de clientes** | Pulsa un nodo y verás sus aparatos al lado, como en el router: todos, con cable o inalámbricos, con su MAC, IP, banda y señal |
 | 🧭 **Itinerancia** | Pulsa un aparato y verás por qué nodos ha pasado hoy, con la hora |
 | 💡 **Consejos** | Nodos caídos, enlaces débiles, nodos por 2,4 GHz, saltos de más y aparatos con mala señal |
 | 🔔 **Aviso al móvil** | Cuando un nodo se cae y cuando vuelve |
@@ -81,21 +83,25 @@ Necesitas la integración **[AsusRouter](https://github.com/Vaskivskyi/ha-asusro
 <summary><b>📱 En el móvil, con tema oscuro</b></summary>
 
 <p align="center">
-  <img src="imagenes/movil.png" alt="La tarjeta en el móvil con tema oscuro" width="360">
+  <img src="imagenes/movil.png" alt="La tarjeta en el móvil" width="360">
 </p>
 
 </details>
 
 ## ⚙️ Opciones
 
-Todas se cambian en el editor visual de la tarjeta. **Nombres** solo en YAML.
+Todas se cambian en el editor visual de la tarjeta. Al abrirlo, **la tarjeta encuentra sola tus nodos**: verás la lista con su estado y su IP, y podrás ponerle nombre a cada uno u ocultarlo.
 
 | Opción | Por defecto | Qué hace |
 |---|---|---|
 | `title` | Red mesh | Título de la tarjeta. Vacío para no ponerlo |
 | `devices_entity` | Se busca solo | El sensor *Connected Devices* del router, si tienes más de uno |
+| `wan_entity` | Se busca solo | El sensor *Internet* del router, si tienes más de uno |
 | `show_ip` | `true` | La IP debajo de cada nodo |
-| `show_clients` | `true` | Ver los aparatos al pulsar un nodo |
+| `show_wan` | `true` | La IP pública y si hay Internet, en el router |
+| `show_mac` | `true` | La MAC de cada aparato en la lista de clientes |
+| `show_logo` | `true` | El logo encima de la lista de clientes |
+| `show_clients` | `true` | La lista de clientes del nodo elegido |
 | `show_guests` | `true` | Incluir los aparatos de la red de invitados |
 | `hide_never_seen` | `false` | Ocultar los nodos que la integración nunca ha visto conectados |
 | `sort_clients` | `signal` | Ordenar los aparatos por señal (`signal`) o por nombre (`name`) |
@@ -104,6 +110,7 @@ Todas se cambian en el editor visual de la tarjeta. **Nombres** solo en YAML.
 | `weak_signal` | `-75` | Desde cuántos dBm un aparato tiene señal débil |
 | `weak_link` | `-70` | Desde cuántos dBm el enlace entre nodos es débil |
 | `names` | | Nombre propio para un nodo, por su MAC |
+| `hide` | | Nodos que no quieres ver, por su MAC. Sus aparatos pasan al nodo de arriba |
 
 ```yaml
 type: custom:red-mesh-card
@@ -112,6 +119,8 @@ show_ip: false
 weak_signal: -72
 names:
   "AA:BB:CC:DD:EE:01": Planta de arriba
+hide:
+  - "AA:BB:CC:DD:EE:02"
 ```
 
 > [!TIP]
