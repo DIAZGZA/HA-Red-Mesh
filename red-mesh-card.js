@@ -2,7 +2,7 @@
  * Red Mesh Card: the AiMesh network of an ASUS router, from the AsusRouter integration.
  * https://github.com/DIAZGZA/HA-Red-Mesh
  */
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 
 const TEXT = {
   es: {
@@ -173,6 +173,10 @@ function findNodes(states) {
   return nodes;
 }
 
+// Other integrations also have a "devices" list (plans, Wi-Fi analysers…): the one of AsusRouter
+// holds objects with the MAC of the device and of the node it is on.
+const isRouterList = (list) => Array.isArray(list) && list.length > 0 && list.every((d) => d && typeof d === "object" && "mac" in d && ("node" in d || "connection_type" in d));
+
 // The "Internet" sensor of the router: on when there is Internet, with the WAN address.
 function findWan(states, wanted) {
   const st = (wanted && states[wanted]) ||
@@ -182,7 +186,9 @@ function findWan(states, wanted) {
 
 function findDevices(states, wanted) {
   return (wanted && states[wanted]) ||
-    Object.entries(states).find(([id, s]) => id.startsWith("sensor.") && Array.isArray(s.attributes.devices))?.[1];
+    Object.entries(states)
+      .filter(([id, s]) => id.startsWith("sensor.") && isRouterList(s.attributes.devices))
+      .sort(([a], [b]) => b.endsWith("_connected_devices") - a.endsWith("_connected_devices"))[0]?.[1];
 }
 
 // The icon follows the location given to the node in the router, like the AiMesh page.
